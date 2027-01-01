@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import type {
   ComponentPropsWithoutRef,
   ComponentType,
@@ -48,7 +47,9 @@ export function CarryoverIndicator({ style }: CarryoverIndicatorProps) {
   );
 }
 
-type CellValueChildren = ComponentPropsWithoutRef<typeof CellValue>['children'];
+type CellValueChildren = NonNullable<
+  ComponentPropsWithoutRef<typeof CellValue>['children']
+>;
 
 type ChildrenWithClassName = (
   props: Parameters<CellValueChildren>[0] & {
