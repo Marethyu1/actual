@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import type { ComponentProps } from 'react';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -96,7 +95,7 @@ const DynamicBudgetTable = ({
     setDisplayMax(numPossible);
   }, [setDisplayMax, numPossible]);
 
-  function _onMonthSelect(month) {
+  function _onMonthSelect(month: string) {
     onMonthSelect(getValidMonth(month), numMonths);
   }
 
@@ -208,14 +207,14 @@ export const AutoSizingBudgetTable = (props: AutoSizingBudgetTableProps) => {
       return;
     }
 
-    function measure() {
+    const measure = () => {
       const { width, height } = parent.getBoundingClientRect();
       setSize(prev =>
         prev.width === width && prev.height === height
           ? prev
           : { width, height },
       );
-    }
+    };
 
     measure();
     const observer = new ResizeObserver(measure);
