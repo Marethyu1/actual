@@ -1,11 +1,11 @@
-// @ts-strict-ignore
 import React, { useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { getMonthYearFormat } from '@actual-app/core/shared/months';
+import type { RecurConfig } from '@actual-app/core/types/models';
 import { format as formatDate, parseISO } from 'date-fns';
 
 import { Link } from '#components/common/Link';
@@ -88,12 +88,12 @@ export function Value<T>({
 
   const [expanded, setExpanded] = useState(false);
 
-  function onExpand(e) {
+  function onExpand(e: MouseEvent) {
     e.preventDefault();
     setExpanded(true);
   }
 
-  function formatValue(value) {
+  function formatValue(value: unknown) {
     if (value == null || value === '') {
       return t('(nothing)');
     } else if (typeof value === 'boolean') {
@@ -106,22 +106,29 @@ export function Value<T>({
           return format(value, 'financial');
         case 'date':
           if (value) {
-            if (value.frequency) {
-              return getRecurringDescription(value, dateFormat, locale);
+            if ((value as Partial<RecurConfig>).frequency) {
+              return getRecurringDescription(
+                value as RecurConfig,
+                dateFormat,
+                locale,
+              );
             }
-            return formatDate(parseISO(value), dateFormat);
+            return formatDate(parseISO(value as string), dateFormat);
           }
           return null;
         case 'month':
           return value
-            ? formatDate(parseISO(value), getMonthYearFormat(dateFormat))
+            ? formatDate(
+                parseISO(value as string),
+                getMonthYearFormat(dateFormat),
+              )
             : null;
         case 'year':
-          return value ? formatDate(parseISO(value), 'yyyy') : null;
+          return value ? formatDate(parseISO(value as string), 'yyyy') : null;
         case 'notes':
         case 'imported_payee':
         case 'payee_name':
-          return value;
+          return value as string;
         case 'payee':
         case 'category':
         case 'category_group':
@@ -129,7 +136,7 @@ export function Value<T>({
         case 'account_group':
         case 'rule':
           if (valueIsRaw) {
-            return value;
+            return value as string;
           }
           if (data && Array.isArray(data)) {
             const item = data.find(item => item.id === value);
